@@ -1,0 +1,11 @@
+{
+  "id": "starfield",
+  "name": "星空",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": "plugin.py",
+  "description": "缓慢移动、闪烁的星空画面(示例插件:注册了一个插件画面源)。",
+  "author": "Minecraftmc22",
+  "homepage": "",
+  "usage": "1. 在「设备控制 → 插件画面」找到「星空」,点右侧「显示」即可推到屏幕上(15 fps)。\n2. 这是画面源插件示例:插件通过 api.add_scene(...) 注册画面,render(ctx) 返回 PIL.Image。\n   源码见 app/plugins/builtin/starfield/plugin.py。"
+}

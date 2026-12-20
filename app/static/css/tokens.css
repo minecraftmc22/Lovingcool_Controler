@@ -1,0 +1,205 @@
+/* ==========================================================================
+   Lovingcool_Controler · WinUI 3 设计令牌
+   数值取自 WinUI 3 的 ThemeResources(Light / Dark 两套,Common_themeresources_any.xaml)。
+   浏览器里没有系统主题资源,这里把用到的令牌展开成 CSS 变量:
+     <html data-theme="light|dark">      由 base.html 的内联脚本按"设置 + 系统主题"解析后写入
+     <html style="--system-accent:…">    强调色(设置页可选),其余强调色派生量用 color-mix 算出
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --system-accent: #0078D4;            /* Windows 默认强调色 */
+
+  /* 字体 */
+  --font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC",
+                 system-ui, sans-serif;
+  --font-family-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI",
+                         "PingFang SC", system-ui, sans-serif;
+  --font-family-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  --icon-font: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+
+  /* 字号 / 行高(WinUI type ramp) */
+  --fs-caption: 12px;    --lh-caption: 16px;
+  --fs-body: 14px;       --lh-body: 20px;
+  --fs-body-large: 18px; --lh-body-large: 26px;
+  --fs-subtitle: 20px;   --lh-subtitle: 28px;
+  --fs-title: 28px;      --lh-title: 36px;
+  --fs-title-large: 40px; --lh-title-large: 52px;
+
+  /* 圆角 */
+  --radius-control: 4px;
+  --radius-overlay: 8px;
+
+  /* 动效(WinUI 的 fast / normal / slow 与三条缓动曲线) */
+  --dur-fast: 167ms;
+  --dur-normal: 250ms;
+  --dur-slow: 358ms;
+  --ease-standard: cubic-bezier(0.33, 0, 0.67, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --ease-accelerate: cubic-bezier(1, 0, 0, 1);
+
+  /* 尺寸 */
+  --titlebar-height: 48px;
+  --nav-open-width: 320px;
+  --nav-compact-width: 48px;
+  --nav-item-height: 36px;
+  --page-header-height: 64px;
+  --content-margin: 24px;
+  --control-height: 32px;
+
+  /* 不随主题变的派生量 */
+  --text-on-accent-primary: #FFFFFF;
+  --text-on-accent-secondary: rgba(255, 255, 255, 0.70);
+  --text-on-accent-disabled: rgba(255, 255, 255, 0.54);
+}
+
+/* ---------------------------------------------------------------- Light */
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* 文字 */
+  --text-primary: rgba(0, 0, 0, 0.894);        /* TextFillColorPrimary  #E4000000 */
+  --text-secondary: rgba(0, 0, 0, 0.616);      /* TextFillColorSecondary #9E000000 */
+  --text-tertiary: rgba(0, 0, 0, 0.446);       /* TextFillColorTertiary #72000000 */
+  --text-disabled: rgba(0, 0, 0, 0.362);       /* TextFillColorDisabled #5C000000 */
+
+  /* 强调色:浅色主题用加深一档的强调色(SystemAccentColorDark1 ≈ #005FB8) */
+  --accent: color-mix(in oklch, var(--system-accent), black 16%);
+  --accent-text: color-mix(in oklch, var(--system-accent), black 16%);
+  --accent-fill: color-mix(in oklch, var(--system-accent), black 16%);
+  --accent-fill-hover: color-mix(in srgb, var(--accent-fill) 84%, white);
+  --accent-fill-pressed: color-mix(in srgb, var(--accent-fill) 86%, black);
+  --accent-fill-disabled: #FDFDFD;
+  --accent-stroke: var(--system-accent);
+  --on-accent-fill: rgba(255, 255, 255, 0.70);
+
+  /* 控件填充 */
+  --control-bg: rgba(255, 255, 255, 0.70);         /* ControlFillColorDefault   #B3FFFFFF */
+  --control-bg-hover: rgba(255, 255, 255, 0.50);   /* ControlFillColorSecondary #80FFFFFF */
+  --control-bg-pressed: rgba(255, 255, 255, 0.30); /* ControlFillColorTertiary  #4DFFFFFF */
+  --control-bg-disabled: rgba(255, 255, 255, 0.30);
+  --control-stroke: rgba(0, 0, 0, 0.058);           /* ControlStrokeColorDefault #0F000000 */
+  --control-stroke-strong: rgba(0, 0, 0, 0.45);     /* ControlStrongStrokeColor  #73000000 */
+  --control-stroke-disabled: rgba(0, 0, 0, 0.37);
+  --text-control-stroke: rgba(0, 0, 0, 0.54);       /* 文本框边框 TextControlStrokeColorHelper */
+  --text-control-bg: rgba(255, 255, 255, 0.70);
+  --text-control-bg-focused: #FFFFFF;
+  --subtle: transparent;
+  --subtle-hover: rgba(0, 0, 0, 0.037);
+  --subtle-pressed: rgba(0, 0, 0, 0.024);
+
+  /* 卡片 / 图层 / 分隔线 */
+  --card-bg: rgba(255, 255, 255, 0.70);             /* CardBackgroundFillColorDefault #FFFFFFB3 */
+  --card-stroke: rgba(0, 0, 0, 0.058);              /* CardStrokeColorDefault #0F000000 */
+  --layer-bg: rgba(255, 255, 255, 0.50);            /* LayerFillColorDefault #80FFFFFF */
+  --divider-stroke: rgba(0, 0, 0, 0.080);           /* DividerStrokeColorDefault */
+
+  /* 浮层 / 对话框 */
+  --flyout-bg: rgba(252, 252, 252, 0.88);           /* Acrylic 近似 */
+  --flyout-bg-solid: #FBFBFB;
+  --dialog-bg: #F3F3F3;
+  --smoke: rgba(0, 0, 0, 0.30);                     /* SmokeFillColorDefault #4D000000 */
+  --focus-outer: #FFFFFF;
+  --focus-inner: #000000;
+  --shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.14);
+  --shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.24), 0 2px 21px rgba(0, 0, 0, 0.15), 0 0 1px rgba(0, 0, 0, 0.12);
+
+  /* 滚动条 / 滑杆 / 开关 */
+  --scrollbar-thumb: rgba(0, 0, 0, 0.40);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.56);
+  --scrollbar-track: transparent;
+  --slider-track: rgba(0, 0, 0, 0.22);
+  --slider-track-hover: rgba(0, 0, 0, 0.40);
+  --slider-thumb-bg: #FFFFFF;
+  --toggle-off-stroke: rgba(0, 0, 0, 0.62);
+  --toggle-off-knob: rgba(0, 0, 0, 0.62);
+  --switch-fill-on: var(--accent-fill);
+
+  /* 系统色 */
+  --system-attention: #0078D4;
+  --system-success: #0F7B0F;
+  --system-caution: #9D5D00;
+  --system-critical: #C42B1C;
+  --info-bg: rgba(0, 120, 212, 0.08);
+  --success-bg: rgba(15, 123, 15, 0.08);
+  --caution-bg: rgba(255, 244, 206, 0.85);
+  --critical-bg: rgba(253, 242, 242, 0.95);
+
+  /* Mica 近似:基色 + 两团很淡的光 + 噪点 */
+  --mica-base: #F3F3F3;
+  --mica-glow-1: rgba(255, 255, 255, 0.55);
+  --mica-glow-2: color-mix(in srgb, var(--system-accent) 7%, transparent);
+  --mica-noise-opacity: 0.028;
+  --mica-blend: multiply;
+}
+
+/* ----------------------------------------------------------------- Dark */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.782);    /* #C5FFFFFF */
+  --text-tertiary: rgba(255, 255, 255, 0.588);    /* #96FFFFFF */
+  --text-disabled: rgba(255, 255, 255, 0.363);    /* #5DFFFFFF */
+
+  /* 深色主题的强调色填充用提亮一档的强调色(SystemAccentColorLight2 ≈ #4CC2FF),上面的文字是黑色 */
+  --accent: color-mix(in oklch, var(--system-accent), white 35%);
+  --accent-text: color-mix(in oklch, var(--system-accent), white 35%);
+  --accent-fill: color-mix(in oklch, var(--system-accent), white 35%);
+  --accent-fill-hover: color-mix(in oklch, var(--system-accent), white 46%);
+  --accent-fill-pressed: color-mix(in oklch, var(--system-accent), white 27%);
+  --accent-fill-disabled: #333337;
+  --accent-stroke: var(--system-accent);
+  --on-accent-fill: rgba(0, 0, 0, 0.62);
+
+  --control-bg: rgba(255, 255, 255, 0.0612);       /* #0DFFFFFF */
+  --control-bg-hover: rgba(255, 255, 255, 0.0837); /* #15FFFFFF */
+  --control-bg-pressed: rgba(255, 255, 255, 0.0326);
+  --control-bg-disabled: rgba(255, 255, 255, 0.0419);
+  --control-stroke: rgba(255, 255, 255, 0.0698);
+  --control-stroke-strong: rgba(255, 255, 255, 0.45);
+  --control-stroke-disabled: rgba(255, 255, 255, 0.20);
+  --text-control-stroke: rgba(255, 255, 255, 0.54);
+  --text-control-bg: rgba(255, 255, 255, 0.0612);
+  --text-control-bg-focused: rgba(255, 255, 255, 0.0837);
+  --subtle: transparent;
+  --subtle-hover: rgba(255, 255, 255, 0.0612);
+  --subtle-pressed: rgba(255, 255, 255, 0.0419);
+
+  --card-bg: rgba(255, 255, 255, 0.0512);          /* #0DFFFFFF */
+  --card-stroke: rgba(255, 255, 255, 0.0703);      /* #12FFFFFF */
+  --layer-bg: rgba(0, 0, 0, 0.361);                /* #5D000000 */
+  --divider-stroke: rgba(255, 255, 255, 0.080);
+
+  --flyout-bg: rgba(44, 44, 44, 0.88);
+  --flyout-bg-solid: #2C2C2C;
+  --dialog-bg: #2C2C2C;
+  --smoke: rgba(0, 0, 0, 0.43);
+  --focus-outer: #000000;
+  --focus-inner: #FFFFFF;
+  --shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.26), 0 0 2px rgba(0, 0, 0, 0.26);
+  --shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.57), 0 2px 21px rgba(0, 0, 0, 0.43), 0 0 1px rgba(0, 0, 0, 0.43);
+
+  --scrollbar-thumb: rgba(255, 255, 255, 0.40);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.56);
+  --scrollbar-track: transparent;
+  --slider-track: rgba(255, 255, 255, 0.30);
+  --slider-track-hover: rgba(255, 255, 255, 0.50);
+  --slider-thumb-bg: #454545;
+  --toggle-off-stroke: rgba(255, 255, 255, 0.78);
+  --toggle-off-knob: rgba(255, 255, 255, 0.78);
+
+  --system-attention: #4CC2FF;
+  --system-success: #6CCB5F;
+  --system-caution: #FCE100;
+  --system-critical: #FF99A4;
+  --info-bg: rgba(76, 194, 255, 0.08);
+  --success-bg: rgba(108, 203, 95, 0.10);
+  --caution-bg: rgba(252, 225, 0, 0.10);
+  --critical-bg: rgba(255, 153, 164, 0.10);
+
+  --mica-base: #202020;
+  --mica-glow-1: rgba(255, 255, 255, 0.045);
+  --mica-glow-2: color-mix(in srgb, var(--system-accent) 9%, transparent);
+  --mica-noise-opacity: 0.035;
+  --mica-blend: soft-light;
+}

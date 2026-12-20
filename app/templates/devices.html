@@ -1,0 +1,43 @@
+{% from "_macros.html" import icon %}
+{% extends "base.html" %}
+
+{% block title %}设备 · Lovingcool_Controler{% endblock %}
+{% block page_title %}设备{% endblock %}
+{% block header_actions %}
+  <button class="button icon" id="btn-refresh" type="button" title="刷新" aria-label="刷新">{{ icon('E72C') }}</button>
+{% endblock %}
+
+{% block content %}
+<div class="infobar severity-caution" id="official-app-hint" hidden>
+  {{ icon('E7BA', 'infobar-icon') }}
+  <div class="infobar-content">
+    <div class="infobar-title">COM 口被其它程序占用</div>
+    <div class="infobar-message">请先退出托盘里运行的官方 LOVINGCOOL MONITOR 程序,再点"连接"。</div>
+  </div>
+</div>
+
+<section class="card empty-state" id="devices-empty">
+  {{ icon('E772') }}
+  <strong>未检测到屏幕</strong>
+  <p>用 USB 线把屏幕接到电脑,屏幕会以串口(COM)设备的形式出现。若刚重启过屏幕或刚拔插过,请等十几秒再刷新。</p>
+  <div class="button-row">
+    <button class="button" id="btn-refresh-empty" type="button">{{ icon('E72C') }} 刷新</button>
+  </div>
+</section>
+
+<div class="device-grid" id="device-grid"></div>
+
+<div class="section">
+  <h2 class="section-title">连不上?</h2>
+  <div class="card card-body stack-8">
+    <p><strong>提示"打开串口被拒绝"</strong>:COM 口是独占的,官方程序的托盘图标还在运行时别的程序打不开。退出它再试。</p>
+    <p><strong>提示"屏在 12 秒内没有完成握手"</strong>:多发生在刚关掉串口又立刻重连、屏幕刚插回或刚重启过。等 4~8 秒再点连接。</p>
+    <p><strong>端口在但一直不应答</strong>:在"设备控制 → 高级"里用"恢复设备"(需要管理员权限),或拔插 USB 线。</p>
+    <p class="text-secondary">本程序只识别 VID_33C3&amp;PID_7791 / 7788 的屏幕;不需要安装驱动,也不需要管理员权限。</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/pages/devices.js?v={{ app_version }}"></script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{
+  "id": "clock",
+  "name": "极简时钟",
+  "width": 480,
+  "height": 480,
+  "background": {
+    "type": "gradient",
+    "gradient": {"start": "#2B1055", "end": "#7597DE", "angle": 160}
+  },
+  "widgets": [
+    {
+      "type": "shape", "name": "底板",
+      "x": 40, "y": 130, "w": 400, "h": 220,
+      "shape": "rounded", "fill": "#FFFFFF33", "stroke_color": "#FFFFFF4D", "stroke_width": 1, "radius": 32
+    },
+    {
+      "type": "clock", "name": "时间",
+      "x": 40, "y": 140, "w": 400, "h": 200,
+      "time_format": "HH:MM", "show_date": true, "date_format": "M月D日 周X",
+      "font": {"family": "Segoe UI Variable Display", "size": 112, "weight": 600},
+      "date_font": {"family": "Microsoft YaHei UI", "size": 22},
+      "color": "#FFFFFF", "date_color": "#DDE4FF", "align": "center", "shadow": true
+    }
+  ]
+}

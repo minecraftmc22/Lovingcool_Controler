@@ -1,0 +1,245 @@
+{% from "_macros.html" import icon %}
+{% extends "base.html" %}
+
+{% block title %}设备控制 · Lovingcool_Controler{% endblock %}
+{% block page_title %}设备控制{% endblock %}
+{% block header_actions %}
+  <a class="button" href="/">{{ icon('E772') }} 选择设备</a>
+{% endblock %}
+
+{% block content %}
+<div class="infobar severity-informational" id="no-device">
+  {{ icon('E946', 'infobar-icon') }}
+  <div class="infobar-content">
+    <div class="infobar-message">还没有连接屏幕。</div>
+    <div class="infobar-actions"><a class="button accent" href="/">前往设备页</a></div>
+  </div>
+</div>
+
+<div class="infobar severity-caution" id="error-bar" hidden>
+  {{ icon('E7BA', 'infobar-icon') }}
+  <div class="infobar-content">
+    <div class="infobar-title" id="error-title">设备出错</div>
+    <div class="infobar-message" id="error-message"></div>
+  </div>
+  <button class="button icon infobar-close" id="error-close" type="button" aria-label="关闭">{{ icon('E711') }}</button>
+</div>
+
+<div class="card job-card" id="job-card" hidden>
+  <div class="progressring" role="status"></div>
+  <div class="job-card-text">
+    <div class="title" id="job-title">正在处理</div>
+    <div class="detail" id="job-detail">请稍候…</div>
+  </div>
+</div>
+
+<div class="stream-bar" id="stream-bar" hidden>
+  <span class="status-dot ok"></span>
+  <strong id="stream-label">正在推流</strong>
+  <div class="stats">
+    <span>目标 <b id="stream-target">--</b> fps</span>
+    <span>实际 <b id="stream-fps">--</b> fps</span>
+    <span><b id="stream-kbps">--</b></span>
+    <span>已发 <b id="stream-frames">--</b> 帧</span>
+    <span>用时 <b id="stream-elapsed">--</b></span>
+  </div>
+  <div class="spacer"></div>
+  <button class="button" id="btn-stop-top" type="button">{{ icon('E71A') }} 停止</button>
+</div>
+
+<div class="control-grid" id="control-grid">
+  <div class="control-col">
+    <section class="card">
+      <div class="control-summary" id="device-summary">
+        <div class="device-icon">{{ icon('E7F8') }}</div>
+        <div class="control-summary-text">
+          <div class="name" id="dev-model">未连接</div>
+          <div class="meta" id="dev-meta">--</div>
+        </div>
+        <span class="badge neutral" id="dev-state">未连接</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">背光</span>
+        <div class="card-header-actions"><span class="badge neutral" id="light-readback" hidden></span></div>
+      </div>
+      <div class="card-body">
+        <div class="light-row">
+          {{ icon('E706', 'text-secondary') }}
+          <div class="slider grow" id="light-slider-wrap" data-unit="%">
+            <input id="light-slider" type="range" min="0" max="100" step="1" value="100" aria-label="背光">
+          </div>
+          <span class="light-value num" id="light-value">--</span>
+        </div>
+        <p class="text-secondary mt-8">范围 0~100,拖动后自动发送(500 ms 防抖)。数值可从屏幕读回。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">设备信息</span>
+        <div class="card-header-actions">
+          <button class="button icon" id="btn-refresh-info" type="button" title="重新读取" aria-label="重新读取">{{ icon('E72C') }}</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <dl class="info-grid" id="info-grid"></dl>
+      </div>
+    </section>
+
+    <details class="expander">
+      <summary>高级<span class="expander-description">重启与恢复</span>{{ icon('E70D', 'expander-chevron') }}</summary>
+      <div class="expander-content stack-12">
+        <div class="row-12">
+          {{ icon('E777', 'text-secondary') }}
+          <div class="grow">
+            <div>重启屏幕</div>
+            <div class="text-secondary">发送重启命令(0x01)。屏幕会脱离 USB 约 12 秒再回来,程序会等它回来后自动重连。<b>只在需要时使用</b>——平时停止推流不需要重启。</div>
+          </div>
+          <button class="button" id="btn-restart" type="button" disabled>重启</button>
+        </div>
+        <hr class="divider">
+        <div class="row-12">
+          {{ icon('E90F', 'text-secondary') }}
+          <div class="grow">
+            <div>恢复设备</div>
+            <div class="text-secondary">屏幕"端口在但不应答"时使用:重启它的即插即用设备,再重新握手。需要管理员权限;失败的话请拔插 USB 线。</div>
+          </div>
+          <button class="button" id="btn-recover" type="button">恢复</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="control-col">
+    <section class="card" id="live-card">
+      <div class="card-header">
+        <span class="card-title">实时屏幕画面</span>
+        <div class="card-header-actions">
+          <span class="badge neutral" id="live-status">未连接</span>
+          <button class="button icon" id="btn-live-refresh" type="button" title="立即刷新" aria-label="立即刷新">{{ icon('E72C') }}</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="screen-view" id="screen-view">
+          <img id="screen-img" alt="屏幕当前画面" hidden>
+          <div class="screen-placeholder" id="screen-placeholder">
+            {{ icon('E7F8') }}
+            <span id="screen-placeholder-text">连接屏幕并开始显示后,这里会实时显示屏幕上的画面</span>
+          </div>
+        </div>
+        <p class="caption text-secondary mt-8">画面来自本程序正在推给屏幕的帧(与屏幕同步);屏幕本身不回传画面,停止推流后会保留最后一帧。</p>
+      </div>
+    </section>
+
+    <section class="card" id="default-theme-card" hidden>
+      <div class="card-header">
+        <span class="card-title">默认主题设置</span>
+        <div class="card-header-actions"><span class="badge success">自定义固件</span></div>
+      </div>
+      <div class="card-body stack-12">
+        <p class="text-secondary">设置屏幕未连接时循环显示的默认画面(写入屏幕 Flash)。写入完成后屏幕会自动重启并重新连接。</p>
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label" for="default-theme-select">选择主题</label>
+            <div class="combobox"><select id="default-theme-select"></select></div>
+          </div>
+          <div class="field">
+            <span class="field-label">或上传图片 / GIF</span>
+            <button class="button" id="btn-default-file" type="button">{{ icon('E91B') }} 选择图片 / GIF</button>
+            <input type="file" id="default-file-input" accept="image/*" hidden>
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="button accent" id="btn-default-theme" type="button">{{ icon('E74E') }} 设为默认画面</button>
+          <span class="text-secondary" id="default-theme-status"></span>
+        </div>
+        <p class="caption text-secondary">默认画面是一段循环播放的 MJPEG 动画,不连接电脑时不会实时更新传感器或时钟;仅 Lovingcool_Controler 自定义固件可用,官方固件不显示此设置。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">画面显示</span>
+        <div class="card-header-actions"><span class="badge neutral" id="stream-kind" hidden></span></div>
+      </div>
+      <div class="card-body stack-12">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择图片">
+          {{ icon('E91B') }}
+          <div>选择或拖放图片 / GIF到这里(可多张)</div>
+          <div class="caption">单张按帧率持续显示;多张按间隔轮播;GIF 按自身速度播放</div>
+        </div>
+        <input type="file" id="file-input" accept="image/*" multiple hidden>
+        <div class="upload-list" id="upload-list"></div>
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label" for="opt-fit">适配方式</label>
+            <div class="combobox">
+              <select id="opt-fit">
+                <option value="cover">裁剪填满</option>
+                <option value="contain">完整显示(黑边)</option>
+                <option value="stretch">拉伸铺满</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="opt-fps">刷新帧率</label>
+            <div class="numberbox"><input id="opt-fps" type="number" min="1" max="60" step="1" value="5"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="opt-interval">轮播间隔(秒)</label>
+            <div class="numberbox"><input id="opt-interval" type="number" min="1" max="120" step="1" value="5"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="opt-profile">画质档位</label>
+            <div class="combobox">
+              <select id="opt-profile">
+                {% for key, info in profile_info.items() %}
+                <option value="{{ key }}">{{ info.label }}(单帧 ≤ {{ info.max_kb }} KB)</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="button accent" id="btn-show" type="button" disabled>{{ icon('E768') }} 开始显示</button>
+          <button class="button" id="btn-demo" type="button" disabled>测试动画</button>
+          <button class="button" id="btn-stop" type="button" disabled>{{ icon('E71A') }} 停止</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">主题</span>
+        <div class="card-header-actions">
+          <a class="button subtle" href="/editor" id="btn-new-theme">{{ icon('E70F') }} 新建主题</a>
+          <button class="button icon" id="btn-themes-refresh" type="button" title="刷新" aria-label="刷新">{{ icon('E72C') }}</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="text-secondary" style="margin-bottom: 12px;">主题由本机实时渲染后推到屏幕:时钟、CPU / 内存 / 显卡占用、网速等。"硬件监控"是内置主题,也可以自己编辑一个。</p>
+        <div class="theme-grid" id="theme-grid"></div>
+      </div>
+    </section>
+
+    <section class="card" id="plugin-scenes-card" hidden>
+      <div class="card-header">
+        <span class="card-title">插件画面</span>
+        <div class="card-header-actions">
+          <a class="button subtle" href="/plugins">{{ icon('E8F1') }} 管理插件</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="scene-list" id="plugin-scene-list"></div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/pages/control.js?v={{ app_version }}"></script>
+{% endblock %}

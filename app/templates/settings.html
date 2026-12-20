@@ -1,0 +1,138 @@
+{% from "_macros.html" import icon %}
+{% extends "base.html" %}
+
+{% macro toggle_card(glyph, title, desc, key, label='') %}
+<div class="settings-card has-inline">
+  <div class="settings-card-header">
+    {{ icon(glyph, 'settings-card-icon') }}
+    <div class="settings-card-text"><strong>{{ title }}</strong><span class="description">{{ desc }}</span></div>
+  </div>
+  <div class="settings-card-content">
+    <label class="toggle" title="{{ label or title }}">
+      <input type="checkbox" data-setting="{{ key }}" aria-label="{{ label or title }}">
+      <span class="toggle-track"><span class="toggle-knob"></span></span>
+    </label>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro select_card(glyph, title, desc, key, options) %}
+<div class="settings-card has-inline">
+  <div class="settings-card-header">
+    {{ icon(glyph, 'settings-card-icon') }}
+    <div class="settings-card-text"><strong>{{ title }}</strong><span class="description">{{ desc }}</span></div>
+  </div>
+  <div class="settings-card-content">
+    <div class="combobox" style="min-width: 180px;">
+      <select data-setting="{{ key }}" aria-label="{{ title }}">
+        {% for value, text in options %}<option value="{{ value }}">{{ text }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro number_card(glyph, title, desc, key, min, max, step) %}
+<div class="settings-card has-inline">
+  <div class="settings-card-header">
+    {{ icon(glyph, 'settings-card-icon') }}
+    <div class="settings-card-text"><strong>{{ title }}</strong><span class="description">{{ desc }}</span></div>
+  </div>
+  <div class="settings-card-content">
+    <div class="numberbox" style="width: 128px;">
+      <input type="number" inputmode="decimal" data-setting="{{ key }}" min="{{ min }}" max="{{ max }}" step="{{ step }}" aria-label="{{ title }}">
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% block title %}设置 · Lovingcool_Controler{% endblock %}
+{% block page_title %}设置{% endblock %}
+{% block header_actions %}
+  <button class="button" id="btn-reset" type="button">{{ icon('E777') }} 重置设置</button>
+{% endblock %}
+
+{% block content %}
+<div class="settings-group">
+  <h2 class="section-title">外观</h2>
+  {{ select_card('E790', '主题模式', '界面使用浅色、深色,还是跟随系统。', 'theme_mode',
+     [('light', '浅色'), ('dark', '深色'), ('auto', '跟随系统')]) }}
+  <div class="settings-card has-inline">
+    <div class="settings-card-header">
+      {{ icon('E790', 'settings-card-icon') }}
+      <div class="settings-card-text"><strong>强调色</strong><span class="description">按钮、选中状态和链接使用的颜色。最后一项可自定义。</span></div>
+    </div>
+    <div class="settings-card-content">
+      <div class="colorswatches" id="accent-swatches"></div>
+    </div>
+  </div>
+</div>
+
+<div class="settings-group">
+  <h2 class="section-title">设备</h2>
+  {{ toggle_card('E703', '检测到屏幕后自动连接', '启动后或屏幕接入时,自动连接检测到的屏幕(多块屏幕时取上次连接的那块)。', 'auto_connect') }}
+  {{ toggle_card('E895', '断开后自动重连', '屏幕被拔出或重启后,等它重新出现时自动重新连接。', 'auto_reconnect') }}
+  <div class="settings-card has-inline">
+    <div class="settings-card-header">
+      {{ icon('E706', 'settings-card-icon') }}
+      <div class="settings-card-text"><strong>连接后设置背光</strong><span class="description">每次连接时把背光设为固定值。官方程序固定发 90;关闭则保留屏幕当前的背光。</span></div>
+    </div>
+    <div class="settings-card-content">
+      <label class="toggle"><input type="checkbox" data-setting="apply_light_on_connect" aria-label="连接后设置背光"><span class="toggle-track"><span class="toggle-knob"></span></span></label>
+      <div class="numberbox" style="width: 96px;"><input type="number" data-setting="light_on_connect" min="0" max="100" step="1" aria-label="背光值"></div>
+    </div>
+  </div>
+</div>
+
+<div class="settings-group">
+  <h2 class="section-title">画面与推流</h2>
+  {{ select_card('E9D9', '默认画质档位', '单帧 JPEG 的体积上限。档位越高画质越好,占用的串口带宽也越多。', 'profile',
+     [('highPerformance', '高性能(单帧 ≤ 30 KB)'), ('balanced', '均衡(单帧 ≤ 60 KB)'), ('highQuality', '高画质(单帧 ≤ 80 KB)')]) }}
+  <div class="settings-card has-inline">
+    <div class="settings-card-header">
+      {{ icon('E91B', 'settings-card-icon') }}
+      <div class="settings-card-text"><strong>JPEG 质量</strong><span class="description">编码质量的起始值;单帧超过档位上限时会自动降低。</span></div>
+    </div>
+    <div class="settings-card-content">
+      <div class="slider" style="width: 200px;" data-unit=""><input type="range" data-setting="jpeg_quality" min="40" max="100" step="1" aria-label="JPEG 质量"></div>
+    </div>
+  </div>
+  {{ number_card('E768', '静态图片刷新帧率', '单张图片每秒重发几次,用来保持画面。真机验证过的是 5。', 'static_fps', 1, 60, 1) }}
+  {{ number_card('E8B5', '轮播间隔(秒)', '多张图片轮播时,每张停留的时间。', 'slideshow_interval', 1, 120, 1) }}
+  {{ number_card('E790', '主题渲染帧率', '传感器画面每秒最多重绘几次;画面没变化时不会重发。', 'theme_fps', 1, 30, 1) }}
+  {{ select_card('E9A6', '默认适配方式', '图片比例与屏幕不一致时怎么铺。', 'fit_mode',
+     [('cover', '裁剪填满'), ('contain', '完整显示(黑边)'), ('stretch', '拉伸铺满')]) }}
+</div>
+
+<div class="settings-group">
+  <h2 class="section-title">传感器</h2>
+  {{ number_card('E9D9', '采样间隔(秒)', '读取 CPU / 内存 / 显卡等数据的频率,也是折线图的时间精度。', 'sensor_interval', 0.5, 5, 0.5) }}
+  {{ toggle_card('E945', 'NVIDIA 显卡监控', '通过 NVML 读取占用、温度、显存、风扇和功耗。没有 NVIDIA 显卡时自动忽略。', 'nvidia_enabled') }}
+  <div class="card about-line">
+    {{ icon('E946', 'text-secondary') }}
+    <span>CPU 温度、风扇转速等需要内核级传感器驱动(LibreHardwareMonitor,需管理员),本版本不提供;这些项在画面上显示为"--"。</span>
+  </div>
+</div>
+
+<div class="settings-group">
+  <h2 class="section-title">关于</h2>
+  <div class="settings-card">
+    <div class="settings-card-header">
+      <div class="about-app-icon">{{ icon('E7F8') }}</div>
+      <div class="settings-card-text">
+        <strong>Lovingcool_Controler <span class="text-secondary">v{{ app_version }}</span></strong>
+        <span class="description">作者 {{ app_author }} · LOVINGCOOL MONITOR 串口屏控制程序 · Python + FastAPI · WinUI 3 风格网页界面 · MIT 许可</span>
+      </div>
+    </div>
+    <div class="settings-card-content">
+      <a class="button subtle" href="/about">{{ icon('E946') }} 关于</a>
+      <a class="button subtle" href="https://github.com/Minecraftmc22/Lovingcool_Driver" target="_blank" rel="noopener">{{ icon('E774') }} 协议文档与逆向分析</a>
+      <a class="button subtle" href="/api/docs" target="_blank" rel="noopener">{{ icon('E946') }} API 文档</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/pages/settings.js?v={{ app_version }}"></script>
+{% endblock %}

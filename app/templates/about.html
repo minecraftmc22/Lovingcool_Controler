@@ -1,0 +1,86 @@
+{% from "_macros.html" import icon %}
+{% extends "base.html" %}
+
+{% block title %}关于 · {{ app_name }}{% endblock %}
+{% block page_title %}关于{% endblock %}
+
+{% block content %}
+<section class="card about-hero">
+  <div class="about-logo">{{ icon('E7F8') }}</div>
+  <div class="about-hero-text">
+    <h2 class="about-name">{{ app_name }} <span class="about-version">v{{ app_version }}</span></h2>
+    <p class="about-subtitle">LOVINGCOOL MONITOR 串口屏控制程序 · Python + FastAPI · WinUI 3 风格界面</p>
+    <div class="about-tags">
+      <span class="badge accent">作者 {{ app_author }}</span>
+      <span class="badge neutral">MIT License</span>
+      <span class="badge neutral">本地优先</span>
+    </div>
+  </div>
+</section>
+
+<div class="about-grid">
+  <section class="card">
+    <div class="card-header"><span class="card-title">软件信息</span></div>
+    <div class="card-body">
+      <dl class="info-grid">
+        <div class="kv"><dt>软件名称</dt><dd>{{ app_name }}</dd></div>
+        <div class="kv"><dt>版本</dt><dd>v{{ app_version }}</dd></div>
+        <div class="kv"><dt>作者</dt><dd>{{ app_author }}</dd></div>
+        <div class="kv"><dt>开源许可</dt><dd>MIT License</dd></div>
+        <div class="kv"><dt>技术栈</dt><dd>Python 3.11+ · FastAPI · Pillow · psutil</dd></div>
+        <div class="kv"><dt>适配设备</dt><dd>LOVINGCOOL MONITOR · TXW818-ST7701S-4.0inch · 480×480</dd></div>
+        <div class="kv"><dt>支持固件</dt><dd>官方固件(只读控制)/ {{ app_name }} 自定义固件(额外支持默认主题设置)</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><span class="card-title">项目与资源</span></div>
+    <div class="card-body stack-8">
+      <a class="about-link" href="https://github.com/Minecraftmc22" target="_blank" rel="noopener">
+        {{ icon('E774') }}
+        <span class="about-link-text">
+          <span class="about-link-title">作者 GitHub</span>
+          <span class="about-link-desc">github.com/Minecraftmc22</span>
+        </span>
+      </a>
+      <a class="about-link" href="https://github.com/Minecraftmc22/Lovingcool_Original_Firmware" target="_blank" rel="noopener">
+        {{ icon('E7F8') }}
+        <span class="about-link-text">
+          <span class="about-link-title">原版固件仓库</span>
+          <span class="about-link-desc">官方固件镜像与固件格式分析资料</span>
+        </span>
+      </a>
+      <a class="about-link" href="https://github.com/Minecraftmc22/Lovingcool_Custom_Firmware" target="_blank" rel="noopener">
+        {{ icon('E90F') }}
+        <span class="about-link-text">
+          <span class="about-link-title">修改版固件仓库</span>
+          <span class="about-link-desc">{{ app_name }} 自定义固件(启用默认主题设置等功能)</span>
+        </span>
+      </a>
+      <a class="about-link" href="https://github.com/Minecraftmc22/Lovingcool_Driver" target="_blank" rel="noopener">
+        {{ icon('E82D') }}
+        <span class="about-link-text">
+          <span class="about-link-title">逆向文档与参考实现</span>
+          <span class="about-link-desc">串口协议、推流与主题格式的逆向分析</span>
+        </span>
+      </a>
+      <a class="about-link" href="/api/docs" target="_blank" rel="noopener">
+        {{ icon('E946') }}
+        <span class="about-link-text">
+          <span class="about-link-title">API 文档</span>
+          <span class="about-link-desc">本地 FastAPI 交互式接口文档</span>
+        </span>
+      </a>
+    </div>
+  </section>
+</div>
+
+<section class="card about-note">
+  <div class="card-header"><span class="card-title">说明</span></div>
+  <div class="card-body stack-8 text-secondary">
+    <p>本软件是第三方开源控制程序,与 LOVINGCOOL 官方无关;屏幕固件版权归原厂所有。</p>
+    <p>固件仓库仅用于设备备份、兼容性研究与学习交流,请勿用于商业分发。刷写自定义固件前请务必备份原版固件,刷写风险由操作者自行承担。</p>
+  </div>
+</section>
+{% endblock %}

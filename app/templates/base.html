@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-theme-mode="{{ settings.theme_mode }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Lovingcool_Controler{% endblock %}</title>
+  <link rel="icon" href="/static/img/app.svg" type="image/svg+xml">
+  <script>
+    // 先于样式解析主题,避免首屏闪白/闪黑:设置里的"跟随系统"在这里解析成具体的 light / dark
+    (function () {
+      var mode = {{ settings.theme_mode | tojson }};
+      var dark = mode === "dark" || (mode === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      var root = document.documentElement;
+      root.dataset.themeMode = mode;
+      root.dataset.theme = dark ? "dark" : "light";
+      // 收集未捕获的异常,方便在控制台里查看(window.__llkErrors)
+      window.__llkErrors = [];
+      window.addEventListener("error", function (e) { window.__llkErrors.push(String(e.message || e)); });
+      window.addEventListener("unhandledrejection", function (e) { window.__llkErrors.push("unhandled: " + String(e.reason)); });
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/tokens.css?v={{ app_version }}">
+  <link rel="stylesheet" href="/static/css/winui.css?v={{ app_version }}">
+  <link rel="stylesheet" href="/static/css/app.css?v={{ app_version }}">
+</head>
+<body data-page="{{ page }}" data-accent="{{ settings.accent }}">
+  <div class="window">
+    <div class="titlebar">
+      <button id="nav-toggle" class="button icon large navview-toggle" type="button" aria-label="导航" title="导航">
+        <i class="icon" aria-hidden="true">&#xE700;</i>
+      </button>
+      <div class="titlebar-title">
+        <img class="app-icon" src="/static/img/app.svg" alt="">
+        <span>Lovingcool_Controler</span>
+      </div>
+    </div>
+
+    <div class="navview" id="navview" data-mode="open" data-overlay="closed">
+      <div class="navview-scrim"></div>
+      <nav class="navview-pane" aria-label="主导航">
+        <div class="navview-items">
+          <a class="navview-item{% if page == 'devices' %} is-selected{% endif %}" href="/"{% if page == 'devices' %} aria-current="page"{% endif %}>
+            <span class="navview-item-indicator"></span>
+            <i class="icon navview-item-icon" aria-hidden="true">&#xE772;</i>
+            <span class="navview-item-text">设备</span>
+          </a>
+          <a class="navview-item{% if page == 'control' or page == 'editor' %} is-selected{% endif %}" href="/control"{% if page == 'control' %} aria-current="page"{% endif %}>
+            <span class="navview-item-indicator"></span>
+            <i class="icon navview-item-icon" aria-hidden="true">&#xE7F8;</i>
+            <span class="navview-item-text">设备控制</span>
+          </a>
+          <a class="navview-item{% if page == 'community' %} is-selected{% endif %}" href="/community"{% if page == 'community' %} aria-current="page"{% endif %}>
+            <span class="navview-item-indicator"></span>
+            <i class="icon navview-item-icon" aria-hidden="true">&#xE716;</i>
+            <span class="navview-item-text">主题社区</span>
+          </a>
+          <a class="navview-item{% if page == 'plugins' %} is-selected{% endif %}" href="/plugins"{% if page == 'plugins' %} aria-current="page"{% endif %}>
+            <span class="navview-item-indicator"></span>
+            <i class="icon navview-item-icon" aria-hidden="true">&#xE8F1;</i>
+            <span class="navview-item-text">插件</span>
+          </a>
+        </div>
+        <div class="navview-spacer"></div>
+        <div class="navview-footer">
+          <hr class="navview-separator">
+          <a class="navview-item{% if page == 'settings' %} is-selected{% endif %}" href="/settings"{% if page == 'settings' %} aria-current="page"{% endif %}>
+            <span class="navview-item-indicator"></span>
+            <i class="icon navview-item-icon" aria-hidden="true">&#xE713;</i>
+            <span class="navview-item-text">设置</span>
+          </a>
+          <a class="navview-item{% if page == 'about' %} is-selected{% endif %}" href="/about"{% if page == 'about' %} aria-current="page"{% endif %}>
+            <span class="navview-item-indicator"></span>
+            <i class="icon navview-item-icon" aria-hidden="true">&#xE946;</i>
+            <span class="navview-item-text">关于</span>
+          </a>
+        </div>
+      </nav>
+
+      <main class="navview-content">
+        <header class="page-header">
+          {% block header %}
+            <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+            <div class="spacer"></div>
+            <div class="page-header-actions">{% block header_actions %}{% endblock %}</div>
+          {% endblock %}
+        </header>
+        <div class="page-content" id="page-content">
+          <div class="page-inner">
+            <div class="infobar-stack" id="page-infobars">{% block infobars %}{% endblock %}</div>
+            {% block content %}{% endblock %}
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <dialog id="app-dialog" class="contentdialog" aria-labelledby="app-dialog-title">
+    <div class="contentdialog-inner">
+      <h2 class="contentdialog-title" id="app-dialog-title"></h2>
+      <div class="contentdialog-content" id="app-dialog-content"></div>
+      <div class="contentdialog-footer" id="app-dialog-footer"></div>
+    </div>
+  </dialog>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

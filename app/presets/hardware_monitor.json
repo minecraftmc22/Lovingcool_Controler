@@ -1,0 +1,79 @@
+{
+  "id": "hardware_monitor",
+  "name": "硬件监控",
+  "width": 480,
+  "height": 480,
+  "background": {
+    "type": "gradient",
+    "gradient": {"start": "#1B2A4A", "end": "#0B1020", "angle": 135}
+  },
+  "widgets": [
+    {
+      "type": "clock", "name": "时间",
+      "x": 24, "y": 14, "w": 432, "h": 92,
+      "time_format": "HH:MM", "show_date": true, "date_format": "M月D日 周X",
+      "font": {"family": "Microsoft YaHei UI", "size": 56, "weight": 600},
+      "date_font": {"family": "Microsoft YaHei UI", "size": 16},
+      "color": "#FFFFFF", "date_color": "#B0B8C8", "align": "center"
+    },
+    {
+      "type": "ring", "name": "CPU 环",
+      "x": 30, "y": 118, "w": 168, "h": 168,
+      "key": "cpu.usage", "fg": "#4CC2FF", "bg": "#FFFFFF26", "thickness": 14,
+      "start_angle": -90, "sweep": 360, "show_value": true,
+      "value_font": {"family": "Microsoft YaHei UI", "size": 36, "weight": 600},
+      "color": "#FFFFFF", "label": "CPU",
+      "label_font": {"family": "Microsoft YaHei UI", "size": 16}, "label_color": "#B0B8C8"
+    },
+    {
+      "type": "ring", "name": "GPU 环",
+      "x": 282, "y": 118, "w": 168, "h": 168,
+      "key": "gpu.usage", "fg": "#FFB900", "bg": "#FFFFFF26", "thickness": 14,
+      "start_angle": -90, "sweep": 360, "show_value": true,
+      "value_font": {"family": "Microsoft YaHei UI", "size": 36, "weight": 600},
+      "color": "#FFFFFF", "label": "GPU",
+      "label_font": {"family": "Microsoft YaHei UI", "size": 16}, "label_color": "#B0B8C8"
+    },
+    {
+      "type": "sensor", "name": "CPU 频率",
+      "x": 198, "y": 128, "w": 84, "h": 70,
+      "key": "cpu.freq", "label": "频率",
+      "font": {"family": "Microsoft YaHei UI", "size": 20, "weight": 600},
+      "color": "#FFFFFF", "align": "center",
+      "label_font": {"family": "Microsoft YaHei UI", "size": 12}, "label_color": "#B0B8C8"
+    },
+    {
+      "type": "sensor", "name": "下载速度",
+      "x": 198, "y": 206, "w": 84, "h": 70,
+      "key": "net.down", "label": "下载",
+      "font": {"family": "Microsoft YaHei UI", "size": 20, "weight": 600},
+      "color": "#6CCB5F", "align": "center",
+      "label_font": {"family": "Microsoft YaHei UI", "size": 12}, "label_color": "#B0B8C8"
+    },
+    {
+      "type": "cores", "name": "各核心占用",
+      "x": 24, "y": 300, "w": 432, "h": 96,
+      "columns": 0, "low_color": "#4CC2FF", "high_color": "#FF6B6B", "bg": "#FFFFFF26",
+      "show_labels": false, "gap": 4
+    },
+    {
+      "type": "text", "name": "内存标题",
+      "x": 24, "y": 408, "w": 120, "h": 22,
+      "text": "内存", "font": {"family": "Microsoft YaHei UI", "size": 14},
+      "color": "#B0B8C8", "align": "left", "valign": "middle"
+    },
+    {
+      "type": "sensor", "name": "已用内存",
+      "x": 300, "y": 402, "w": 156, "h": 28,
+      "key": "mem.used", "font": {"family": "Microsoft YaHei UI", "size": 16, "weight": 600},
+      "color": "#FFFFFF", "align": "right"
+    },
+    {
+      "type": "progress", "name": "内存条",
+      "x": 24, "y": 434, "w": 432, "h": 12,
+      "key": "mem.percent", "orientation": "horizontal", "fg": "#6CCB5F", "bg": "#FFFFFF26", "radius": 6,
+      "show_value": false,
+      "value_font": {"family": "Microsoft YaHei UI", "size": 14}, "value_color": "#FFFFFF"
+    }
+  ]
+}

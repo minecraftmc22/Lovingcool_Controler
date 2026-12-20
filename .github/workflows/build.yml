@@ -1,0 +1,110 @@
+name: Build Packages
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Windows (installer + portable zip)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pyinstaller
+      - name: Build app with PyInstaller
+        run: python packaging/build_app.py
+      - name: Smoke test packaged executable
+        shell: pwsh
+        run: |
+          & "dist\Lovingcool_Controler\Lovingcool_Controler.exe" --help | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw "packaged executable --help failed" }
+      - name: Create portable zip
+        shell: pwsh
+        run: |
+          $version = python -c "from app import __version__; print(__version__)"
+          $zip = "dist\Lovingcool_Controler-$version-windows-x64-portable.zip"
+          if (Test-Path $zip) { Remove-Item $zip }
+          Compress-Archive -Path "dist\Lovingcool_Controler" -DestinationPath $zip
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $version = python -c "from app import __version__; print(__version__)"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DAppVersion=$version" "packaging\windows\installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-packages
+          if-no-files-found: error
+          path: |
+            dist/Lovingcool_Controler-*-windows-x64-portable.zip
+            dist/Lovingcool_Controler-Setup-*-windows-x64.exe
+
+  build-linux:
+    name: Linux (deb + portable tar.gz)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev
+          python -m pip install --upgrade pip
+          pip install -e . pyinstaller
+      - name: Build app with PyInstaller
+        run: python packaging/build_app.py
+      - name: Smoke test packaged executable
+        run: dist/Lovingcool_Controler/Lovingcool_Controler --help
+      - name: Build deb and portable archive
+        run: bash packaging/linux/build_linux.sh
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          if-no-files-found: error
+          path: |
+            dist/Lovingcool_Controler-*-linux-x64-portable.tar.gz
+            dist/Lovingcool_Controler-*-linux-amd64.deb
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: List release files
+        run: ls -lh release-assets
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          NOTES="Lovingcool_Controler ${TAG} 自动构建产物:Windows 安装程序(exe)、Windows 便携压缩包(zip)、Ubuntu 安装包(deb)、Linux 便携压缩包(tar.gz)。"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* --title "Lovingcool_Controler ${TAG}" --notes "$NOTES"
+          fi

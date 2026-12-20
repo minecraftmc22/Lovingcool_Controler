@@ -1,0 +1,72 @@
+{% from "_macros.html" import icon %}
+{% extends "base.html" %}
+
+{% block title %}插件 · Lovingcool_Controler{% endblock %}
+{% block page_title %}插件{% endblock %}
+{% block header_actions %}
+  <button class="button" id="btn-install-zip" type="button">{{ icon('E898') }} 安装本地插件 (zip)</button>
+  <input type="file" id="plugin-zip-input" accept=".zip,application/zip" hidden>
+  <button class="button icon" id="btn-plugins-reload" type="button" title="全部重新加载" aria-label="全部重新加载">{{ icon('E72C') }}</button>
+{% endblock %}
+
+{% block content %}
+<div class="infobar severity-critical" id="plugins-error" hidden>
+  {{ icon('E7BA', 'infobar-icon') }}
+  <div class="infobar-content"><div class="infobar-title">操作失败</div><div class="infobar-message" id="plugins-error-msg"></div></div>
+  <button class="button icon infobar-close" id="plugins-error-close" type="button" aria-label="关闭">{{ icon('E711') }}</button>
+</div>
+
+<section class="section">
+  <h2 class="section-title">已安装插件</h2>
+  <p class="section-desc">插件是放在插件目录里的 Python 小模块(每个目录一个 <span class="mono">plugin.json</span> + <span class="mono">plugin.py</span>),可以注册新的传感器或新的画面源。内置插件只读,可以禁用;用户插件可以卸载。</p>
+  <div class="plugin-list" id="plugin-list"></div>
+  <div class="card empty-state" id="plugins-empty" hidden>
+    {{ icon('E8F1') }}
+    <strong>还没有插件</strong>
+    <p>点击右上角「安装本地插件 (zip)」,或在下方在线插件市场里安装一个。</p>
+  </div>
+  <p class="caption text-tertiary mt-8 wrap" id="plugin-dirs"></p>
+</section>
+
+<section class="section">
+  <h2 class="section-title">在线插件市场</h2>
+  <div class="card card-body">
+    <div class="url-row">
+      <input class="textbox" id="market-url" type="url" placeholder="插件市场索引地址:https://…/plugins.json(或本地文件路径)" spellcheck="false" aria-label="插件市场索引地址">
+      <button class="button accent" id="market-save" type="button">{{ icon('E74E') }} 保存并刷新</button>
+    </div>
+    <p class="text-secondary mt-8">索引是一个 JSON 文件,列出可安装的插件及其 zip 下载地址(相对地址按索引所在位置解析)。支持 http(s) 与本地路径。</p>
+    <details class="expander mt-8">
+      <summary>索引格式示例{{ icon('E70D', 'expander-chevron') }}</summary>
+      <div class="expander-content">
+<pre class="code-example">{
+  "plugins": [
+    {
+      "id": "starfield",
+      "name": "星空",
+      "version": "1.0.0",
+      "description": "缓慢移动的星空画面",
+      "author": "your-name",
+      "homepage": "https://example.com/starfield",
+      "download": "https://example.com/plugins/starfield-1.0.0.zip"
+    }
+  ]
+}</pre>
+        <p class="text-secondary mt-8">zip 里放 <span class="mono">plugin.json</span> 和 <span class="mono">plugin.py</span>(可以直接放在 zip 根目录,也可以放在一个单独的子目录里)。</p>
+      </div>
+    </details>
+    <div class="mt-16" id="market-area">
+      <div class="empty-state" id="market-empty">
+        {{ icon('E774') }}
+        <strong id="market-empty-title">还没有配置插件市场</strong>
+        <p id="market-empty-desc">填写上面的索引地址并点「保存并刷新」,这里会列出可安装的插件。</p>
+      </div>
+      <div class="plugin-list" id="market-list"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/pages/plugins.js?v={{ app_version }}"></script>
+{% endblock %}

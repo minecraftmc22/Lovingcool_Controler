@@ -1,0 +1,11 @@
+{
+  "id": "cs2_status",
+  "name": "Counter-Strike 2 状态",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": "plugin.py",
+  "description": "检测 CS2(cs2.exe)是否在运行;配合 Game State Integration 读取地图名、回合剩余时间、炸弹状态与倒计时、玩家名、当前武器/刀/道具、比分、回合、生命值等;内置主题在未启动 / 未连接时显示状态卡片;每回合结束显示回合 MVP;对局结束后显示胜方、MVP、获选原因与音乐盒(GSI 通常不提供音乐盒字段)。",
+  "author": "Minecraftmc22",
+  "homepage": "",
+  "usage": "1. 本插件默认启用:自动检测 cs2.exe 是否在运行,无需任何配置。\n2. 显示到屏幕:设备控制 → 插件画面 →「CS2 状态」→ 显示。\n3. 想显示地图、回合剩余时间、炸弹、玩家名、武器/道具、比分、生命值,再配置 Game State Integration:\n   把插件目录里的 gamestate_integration_llk_usb.cfg 复制到\n   ...\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\ 后重启 CS2\n   (旧版 cfg 必须重新复制:已加 player_weapons / phase_countdowns / bomb 与 allplayers 字段)。\n   默认监听 127.0.0.1:31990;改端口需同时设置环境变量 LLK_CS2_GSI_PORT 并改 cfg 里的 uri。\n4. 数值传感器:plugin.cs2.running / hp / armor / money / round / round_time / bomb_planted / bomb_time / score_ct / score_t / kills / deaths / mvps / match_over / winner / mvp_mvps;\n   文本传感器:plugin.cs2.winner_text / mvp_name / mvp_reason / music_kit / map_name / player_name / round_time_text / bomb_status / bomb_time_text / bomb_summary / weapon_active / grenades / weapons / status_title / status_hint / round_mvp_name / round_mvp_info / round_mvp_key(主题编辑器下拉里标有「文本」)。\n5. 对局结束(map.phase=gameover)时:画面正中弹出 MVP 弹窗(淡入约 0.7 秒 → 停留约 3.6 秒 → 淡出约 0.8 秒),\n   之后显示战报:胜方与最终比分、MVP 玩家(按 allplayers 里 MVP 次数最多)、MVP 次数、获选原因、音乐盒(GSI 通常不提供,显示 —)。\n6. 看不到游戏数据?确认 CS2 进程名是 cs2.exe、cfg 文件名以 gamestate_integration_ 开头、\n   复制 cfg 后完全退出并重启游戏;还没收到数据时画面会显示监听地址。\n7. 内置主题「CS2 对局」:实时显示地图名、回合剩余时间、炸弹(未下包 / 已下包 · 0:35 / 已拆除等)、\n   玩家名、当前武器(枪 / 刀 / 道具)、全部武器装备、比分、回合、生命/护甲/K-D、生命条与金钱;\n   每回合结束时画面中央自动渐显回合 MVP 弹窗(玩家名 / 阵营 / 回合 / 累计次数);对局结束时画面中央自动渐显 MVP 卡片(玩家名 / 次数 / 原因 / 音乐盒)再渐出,回到比分板画面;可直接在「设备控制 → 主题」里应用。"
+}

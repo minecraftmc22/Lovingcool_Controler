@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "Lovingcool_Controler"
+version = "0.1.0"
+description = "LOVINGCOOL MONITOR 串口屏控制程序(Python + FastAPI,WinUI 3 风格网页)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Minecraftmc22" }]
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "pillow>=10.4",
+    "psutil>=6.0",
+    "nvidia-ml-py>=12.535",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+Lovingcool_Controler = "app.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# E501  行宽不强制(中文字符串多)
+# B008  FastAPI 惯用法:Depends()/Form()/File() 写在参数默认值里
+# UP042 pydantic 对 str+Enum 的处理已经很成熟,不换 StrEnum
+ignore = ["E501", "B008", "UP042"]

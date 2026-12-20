@@ -1,0 +1,99 @@
+{% from "_macros.html" import icon %}
+{% extends "base.html" %}
+
+{% block title %}主题社区 · Lovingcool_Controler{% endblock %}
+{% block page_title %}主题社区{% endblock %}
+{% block header_actions %}
+  <button class="button icon" id="btn-community-refresh" type="button" title="刷新" aria-label="刷新">{{ icon('E72C') }}</button>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <h2 class="section-title">在线主题社区</h2>
+  <div class="card card-body">
+    <div class="url-row">
+      <input class="textbox" id="community-url" type="url" placeholder="主题社区索引地址:https://…/themes.json(或本地文件路径)" spellcheck="false" aria-label="主题社区索引地址">
+      <button class="button accent" id="community-save" type="button">{{ icon('E74E') }} 保存并刷新</button>
+    </div>
+    <p class="text-secondary mt-8">索引是一个 JSON 文件,列出社区分享的主题:每项可以是内嵌的 <span class="mono">theme</span>,也可以是指向主题文件(或主题包)的 <span class="mono">url</span>。导入时会另存为一个新主题,并保留主题里的图片。</p>
+    <details class="expander mt-8">
+      <summary>索引格式示例{{ icon('E70D', 'expander-chevron') }}</summary>
+      <div class="expander-content">
+<pre class="code-example">{
+  "themes": [
+    {
+      "id": "neon-clock",
+      "name": "霓虹时钟",
+      "author": "your-name",
+      "description": "紫色渐变背景上的大号时钟",
+      "tags": ["时钟", "极简"],
+      "width": 480, "height": 480,
+      "thumb": "https://example.com/thumbs/neon-clock.jpg",
+      "url": "https://example.com/themes/neon-clock.llktheme.json"
+    },
+    {
+      "id": "inline-demo",
+      "name": "内嵌示例",
+      "theme": { "name": "内嵌示例", "width": 480, "height": 480, "widgets": [] }
+    }
+  ]
+}</pre>
+        <p class="text-secondary mt-8">没有 <span class="mono">thumb</span> 时,缩略图由服务端按主题实时渲染。主题文件可以是本程序「导出」的主题 JSON,也可以是本页「分享」生成的含图片的主题包。</p>
+      </div>
+    </details>
+    <div class="infobar severity-critical mt-16" id="community-error" hidden>
+      {{ icon('E7BA', 'infobar-icon') }}
+      <div class="infobar-content"><div class="infobar-message" id="community-error-msg"></div></div>
+    </div>
+    <div class="mt-16">
+      <div class="empty-state" id="community-empty">
+        {{ icon('E716') }}
+        <strong id="community-empty-title">还没有配置主题社区</strong>
+        <p id="community-empty-desc">填写上面的索引地址并点「保存并刷新」,这里会列出社区分享的主题。</p>
+      </div>
+      <div class="community-grid" id="community-grid"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">分享我的主题</h2>
+  <div class="card card-body stack-12">
+    <div class="url-row">
+      <div class="combobox">
+        <select id="share-theme" aria-label="要分享的主题"><option value="">正在加载主题…</option></select>
+      </div>
+      <button class="button accent" id="share-generate" type="button">{{ icon('E8C8') }} 生成分享码</button>
+    </div>
+    <p class="text-secondary">分享码包含主题和它用到的图片(压缩 + Base64 编码),对方在下面的「导入分享」里粘贴即可导入。也可以下载成 <span class="mono">.llktheme.json</span> 文件再发给别人,或上传到在线社区。</p>
+    <div class="share-area" id="share-result" hidden>
+      <textarea class="textbox" id="share-code" rows="4" readonly spellcheck="false" aria-label="分享码"></textarea>
+      <div class="button-row">
+        <button class="button" id="share-copy" type="button">{{ icon('E8C8') }} 复制分享码</button>
+        <button class="button" id="share-download" type="button">{{ icon('E896') }} 下载主题文件</button>
+        <span class="caption text-secondary" id="share-info"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">导入分享</h2>
+  <div class="card card-body stack-12">
+    <div class="field">
+      <label class="field-label" for="import-code">粘贴分享码,或粘贴主题包 JSON</label>
+      <textarea class="textbox mono" id="import-code" rows="4" placeholder="LLK1:… 或以 { 开头的主题包 JSON" spellcheck="false"></textarea>
+    </div>
+    <div class="button-row">
+      <button class="button accent" id="import-code-btn" type="button">{{ icon('E898') }} 导入</button>
+      <button class="button" id="import-file-btn" type="button">{{ icon('E8E5') }} 选择主题文件 (.json)</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <span class="caption text-secondary">导入的主题会出现在「设备控制 → 主题」里。</span>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/pages/community.js?v={{ app_version }}"></script>
+{% endblock %}

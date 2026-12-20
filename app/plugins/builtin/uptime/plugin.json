@@ -1,0 +1,11 @@
+{
+  "id": "uptime",
+  "name": "系统运行时间",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": "plugin.py",
+  "description": "添加一个「系统运行时间」传感器(示例插件:注册了一个插件传感器,可在主题编辑器里使用)。",
+  "author": "Minecraftmc22",
+  "homepage": "",
+  "usage": "1. 启用后,主题编辑器里的「传感器数值」控件会多出「系统运行时间」(单位小时,1 位小数)。\n2. 这是纯传感器插件示例(没有画面源):插件通过 api.add_sensor(...) 注册传感器。\n   源码见 app/plugins/builtin/uptime/plugin.py。"
+}

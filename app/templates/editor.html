@@ -1,0 +1,73 @@
+{% from "_macros.html" import icon %}
+{% extends "base.html" %}
+
+{% block title %}编辑主题 · Lovingcool_Controler{% endblock %}
+{% block header %}
+  <a class="button icon large back-button" href="/control" title="返回设备控制" aria-label="返回设备控制">{{ icon('E72B') }}</a>
+  <h1 class="page-title">编辑主题</h1>
+  <div class="spacer"></div>
+  <div class="page-header-actions">
+    <span class="badge neutral" id="editor-size">--</span>
+    <button class="button" id="ed-apply" type="button" title="在屏幕上显示这个主题">{{ icon('E768') }} 应用到屏幕</button>
+    <button class="button accent" id="ed-save" type="button" title="保存 (Ctrl+S)">{{ icon('E74E') }} 保存</button>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="editor-root">
+  <div class="editor-commandbar">
+    <label class="row">名称 <input class="textbox" id="ed-name" maxlength="60" aria-label="主题名称"></label>
+    <span class="separator"></span>
+    <button class="button icon" id="ed-undo" type="button" title="撤销 (Ctrl+Z)" aria-label="撤销">{{ icon('E7A7') }}</button>
+    <button class="button icon" id="ed-redo" type="button" title="重做 (Ctrl+Y)" aria-label="重做">{{ icon('E7A6') }}</button>
+    <span class="separator"></span>
+    <button class="button subtle" id="ed-saveas" type="button">{{ icon('E8C8') }} 另存为</button>
+    <button class="button subtle" id="ed-export" type="button">{{ icon('E896') }} 导出</button>
+    <button class="button subtle" id="ed-import" type="button">{{ icon('E898') }} 导入</button>
+    <input type="file" id="ed-import-file" accept="application/json,.json" hidden>
+    <div class="spacer"></div>
+    <span class="hint" id="ed-status">预览由本机实时渲染</span>
+    <label class="checkbox"><input type="checkbox" id="ed-live" checked><span>实时数据</span></label>
+  </div>
+
+  <div class="editor-main">
+    <aside class="editor-panel palette-panel">
+      <div class="editor-panel-header">控件库<span class="spacer"></span><span class="caption text-secondary">拖到画布</span></div>
+      <div class="palette" id="palette"></div>
+    </aside>
+
+    <div class="canvas-area" id="canvas-area">
+      <div class="canvas-shell" id="canvas-shell">
+        <img id="canvas-img" alt="主题预览">
+        <div class="canvas-overlay" id="canvas-overlay"></div>
+      </div>
+      <div class="canvas-toolbar">
+        <button class="button icon" id="zoom-out" type="button" title="缩小" aria-label="缩小">{{ icon('E71F') }}</button>
+        <span class="caption num" id="zoom-label" style="min-width: 44px; text-align: center; background: var(--flyout-bg-solid); height: 32px; display: inline-flex; align-items: center; justify-content: center;">100%</span>
+        <button class="button icon" id="zoom-in" type="button" title="放大" aria-label="放大">{{ icon('E8A3') }}</button>
+        <button class="button" id="zoom-fit" type="button" title="适应窗口">{{ icon('E9A6') }} 适应</button>
+      </div>
+    </div>
+
+    <aside class="editor-panel props-panel">
+      <div class="editor-panel-header">属性<span class="spacer"></span><span class="caption text-secondary" id="props-target">画布</span></div>
+      <div class="editor-panel-body" id="props"></div>
+      <div class="editor-panel-header" style="border-top: 1px solid var(--divider-stroke);">图层
+        <span class="spacer"></span>
+        <button class="button icon small" id="layer-up" type="button" title="上移一层" aria-label="上移一层">{{ icon('E74A') }}</button>
+        <button class="button icon small" id="layer-down" type="button" title="下移一层" aria-label="下移一层">{{ icon('E74B') }}</button>
+        <button class="button icon small" id="layer-delete" type="button" title="删除控件 (Delete)" aria-label="删除控件">{{ icon('E74D') }}</button>
+      </div>
+      <div class="editor-panel-body" id="layers" style="flex: 0 1 auto; max-height: 34%;"></div>
+    </aside>
+  </div>
+</div>
+<div class="infobar severity-informational" id="editor-nosave" hidden>
+  {{ icon('E946', 'infobar-icon') }}
+  <div class="infobar-content"><div class="infobar-message">这是内置主题,只能阅读;改动后请用"另存为"或直接保存,会自动存成你的主题。</div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/pages/editor.js?v={{ app_version }}"></script>
+{% endblock %}
