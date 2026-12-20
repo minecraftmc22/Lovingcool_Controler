@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
+
 jobs:
   build-windows:
     name: Windows (installer + portable zip)
@@ -43,8 +47,8 @@ jobs:
         shell: pwsh
         run: |
           $version = python -c "from app import __version__; print(__version__)"
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (!(Test-Path $iscc)) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
           & $iscc "/DAppVersion=$version" "packaging\windows\installer.iss"
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
       - name: Upload Windows packages

@@ -12,20 +12,24 @@ from app.storage.settings_store import SettingsStore
 
 
 def _ensure_stdio() -> None:
-    """Windows 无控制台打包(sys.stdout/stderr 为 None)时把日志落到数据目录。"""
-    if sys.stdout is not None and sys.stderr is not None:
-        return
-    try:
-        from app.config import data_dir
-        log_dir = data_dir() / "logs"
-        log_dir.mkdir(parents=True, exist_ok=True)
-        stream = open(log_dir / "console.log", "a", encoding="utf-8", buffering=1)
-    except OSError:
-        stream = open(os.devnull, "w", encoding="utf-8")
-    if sys.stdout is None:
-        sys.stdout = stream
-    if sys.stderr is None:
-        sys.stderr = stream
+    """Windows 无控制台打包(sys.stdout/stderr 为 None)时把日志落到数据目录;输出统一用 UTF-8。"""
+    if sys.stdout is None or sys.stderr is None:
+        try:
+            from app.config import data_dir
+            log_dir = data_dir() / "logs"
+            log_dir.mkdir(parents=True, exist_ok=True)
+            stream = open(log_dir / "console.log", "a", encoding="utf-8", buffering=1)
+        except OSError:
+            stream = open(os.devnull, "w", encoding="utf-8")
+        if sys.stdout is None:
+            sys.stdout = stream
+        if sys.stderr is None:
+            sys.stderr = stream
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+        except (AttributeError, OSError, ValueError):
+            pass
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -13,7 +13,7 @@ def main() -> int:
     try:
         import PyInstaller.__main__ as pyi
     except ImportError:
-        print("请先安装 PyInstaller:pip install pyinstaller", file=sys.stderr)
+        print("PyInstaller is not installed. Run: pip install pyinstaller", file=sys.stderr)
         return 2
 
     sep = os.pathsep
@@ -63,9 +63,9 @@ def main() -> int:
     out = ROOT / "dist" / APP_NAME
     exe = out / f"{APP_NAME}.exe" if sys.platform == "win32" else out / APP_NAME
     if not exe.exists():
-        print(f"构建产物缺失:{exe}", file=sys.stderr)
+        print(f"Missing build output: {exe}", file=sys.stderr)
         return 1
-    print(f"构建完成:{out}", flush=True)
+    print(f"Build complete: {out}", flush=True)
     return 0
 
 
