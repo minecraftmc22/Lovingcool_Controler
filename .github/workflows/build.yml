@@ -107,8 +107,8 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           NOTES="Lovingcool_Controler ${TAG} 自动构建产物:Windows 安装程序(exe)、Windows 便携压缩包(zip)、Ubuntu 安装包(deb)、Linux 便携压缩包(tar.gz)。"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" release-assets/* --clobber
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* -R "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" release-assets/* --title "Lovingcool_Controler ${TAG}" --notes "$NOTES"
+            gh release create "$TAG" release-assets/* -R "$GITHUB_REPOSITORY" --title "Lovingcool_Controler ${TAG}" --notes "$NOTES"
           fi
